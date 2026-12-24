@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HYL FORM — Abdullah Erdoğdu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --accent: #ff5518;
+        --accent-hover: #ff6a33;
+        --text: #ffffff;
+        --text-muted: rgba(255, 255, 255, 0.72);
+        --text-subtle: rgba(255, 255, 255, 0.54);
+        --border: rgba(255, 255, 255, 0.1);
+        --max-width: 1200px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* Fixed full-viewport scroll animation canvas */
+      .canvas-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      #sequence {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Subtle edge vignette for typography contrast without hiding the animation */
+      .canvas-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+            circle at 50% 44%,
+            rgba(0, 0, 0, 0.08) 0%,
+            rgba(0, 0, 0, 0.38) 58%,
+            rgba(0, 0, 0, 0.7) 100%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.34) 0%,
+            rgba(0, 0, 0, 0.06) 30%,
+            rgba(0, 0, 0, 0.52) 100%
+          );
+      }
+
+      .page {
+        position: relative;
+        z-index: 2;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding-inline: clamp(20px, 4vw, 48px);
+      }
+
+      /* Shared Pill CTA */
+      .pill-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 5px 5px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition: transform 0.22s ease, background-color 0.22s ease;
+        white-space: nowrap;
+      }
+
+      .pill-cta:hover {
+        transform: translateY(-1px);
+      }
+
+      .pill-cta--light {
+        background: #ffffff;
+        color: #111111;
+      }
+
+      .pill-cta--orange {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .pill-cta--orange:hover {
+        background: var(--accent-hover);
+      }
+
+      .pill-cta__icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .pill-cta--light .pill-cta__icon {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .pill-cta--orange .pill-cta__icon {
+        background: #ffffff;
+        color: var(--accent);
+      }
+
+      /* Section 1: Sticky Hero over Scroll Animation */
+      .hero-scroll-zone {
+        position: relative;
+        height: 210vh;
+        height: 210dvh;
+      }
+
+      .hero-sticky {
+        position: sticky;
+        top: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-top: clamp(20px, 3vh, 32px);
+        padding-bottom: clamp(28px, 4.5vh, 44px);
+      }
+
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .brand {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .nav-wrap {
+        display: flex;
+        align-items: center;
+        gap: clamp(16px, 3vw, 34px);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: clamp(16px, 2.5vw, 28px);
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .nav-links a {
+        transition: color 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: #ffffff;
+      }
+
+      .hero-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        align-items: center;
+        gap: clamp(28px, 5vw, 72px);
+        margin-block: auto;
+        padding-block: clamp(28px, 5vh, 56px);
+      }
+
+      .hero-eyebrow {
+        margin: 0 0 12px;
+        font-size: clamp(16px, 1.5vw, 21px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: rgba(255, 255, 255, 0.94);
+      }
+
+      .hero-title {
+        margin: 0;
+        font-size: clamp(2.45rem, 5vw, 4.25rem);
+        font-weight: 700;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+      }
+
+      .hero-aside {
+        justify-self: end;
+        max-width: 360px;
+        padding-top: clamp(32px, 8vh, 84px);
+      }
+
+      .hero-subhead {
+        margin: 0 0 14px;
+        font-size: clamp(20px, 2vw, 26px);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .hero-copy {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.58;
+        color: var(--text-muted);
+      }
+
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .pillar__num {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .pillar__num span {
+        color: var(--accent);
+      }
+
+      .pillar__label {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Section 2: Selected Works & Creative Projects Strip */
+      .trusted-band {
+        background: rgba(14, 14, 16, 0.56);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        border-bottom-left-radius: 34px;
+        border-bottom-right-radius: 34px;
+        padding-block: clamp(28px, 4vw, 44px);
+      }
+
+      .trusted-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        flex-wrap: wrap;
+      }
+
+      .trusted-caption {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        line-height: 1.5;
+        text-transform: uppercase;
+        color: var(--text-subtle);
+        max-width: 195px;
+      }
+
+      .brand-logos {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(140px, 1fr));
+        align-items: center;
+        gap: clamp(14px, 2.5vw, 28px);
+      }
+
+      .brand-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: clamp(12.5px, 1.1vw, 14.5px);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: rgba(255, 255, 255, 0.92);
+        text-align: center;
+      }
+
+      .brand-logo__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      /* Section 3: Behind the Vision */
+      .showcase-section {
+        background: linear-gradient(
+          180deg,
+          rgba(7, 7, 9, 0.42) 0%,
+          rgba(7, 7, 9, 0.72) 100%
+        );
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding-top: clamp(64px, 9vw, 112px);
+        padding-bottom: clamp(72px, 10vw, 120px);
+      }
+
+      .showcase-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: start;
+        gap: clamp(28px, 6vw, 84px);
+        margin-bottom: clamp(40px, 6vw, 64px);
+      }
+
+      .section-eyebrow {
+        margin: 0 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: clamp(2rem, 3.8vw, 3.15rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+
+      .showcase-detail {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+        padding-top: 6px;
+      }
+
+      .showcase-lead {
+        margin: 0;
+        font-size: clamp(15.5px, 1.45vw, 18.5px);
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: -0.015em;
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .showcase-cta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+      }
+
+      .showcase-note {
+        margin: 0;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1.55;
+        color: var(--text-subtle);
+      }
+
+      .showcase-note span {
+        color: rgba(255, 255, 255, 0.84);
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(16px, 2.2vw, 24px);
+      }
+
+      .work-card {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #141416;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .work-card > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .work-card:hover > img {
+        transform: scale(1.04);
+      }
+
+      /* Morfose Swipeable Carousel Post */
+      .carousel-card {
+        user-select: none;
+      }
+
+      .carousel-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        cursor: grab;
+      }
+
+      .carousel-track:active {
+        cursor: grabbing;
+      }
+
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      .carousel-slide {
+        flex: 0 0 100%;
+        width: 100%;
+        height: 100%;
+        scroll-snap-align: start;
+      }
+
+      .carousel-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+      }
+
+      .carousel-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(10, 10, 12, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-size: 11px;
+        font-weight: 600;
+        color: #ffffff;
+        pointer-events: none;
+      }
+
+      .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 3;
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 50%;
+        background: rgba(10, 10, 12, 0.68);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        opacity: 0.88;
+        transition: opacity 0.2s ease, background-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .carousel-btn:hover {
+        opacity: 1;
+        background: rgba(10, 10, 12, 0.9);
+      }
+
+      .carousel-btn--prev {
+        left: 10px;
+      }
+
+      .carousel-btn--next {
+        right: 10px;
+      }
+
+      .carousel-dots {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(10, 10, 12, 0.58);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .carousel-dot {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.45);
+        cursor: pointer;
+        transition: width 0.25s ease, background-color 0.25s ease;
+      }
+
+      .carousel-dot.is-active {
+        width: 18px;
+        background: #ffffff;
+      }
+
+      /* Section 4: Contact & Footer */
+      .contact-section {
+        background: rgba(10, 10, 12, 0.64);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding-top: clamp(56px, 8vw, 96px);
+        padding-bottom: clamp(32px, 5vw, 48px);
+      }
+
+      .contact-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: clamp(28px, 4vw, 44px);
+      }
+
+      .contact-title {
+        margin: 0;
+        font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+
+      .contact-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(14px, 2vw, 22px);
+        margin-bottom: clamp(40px, 6vw, 64px);
+      }
+
+      .contact-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: clamp(18px, 2.4vw, 26px);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: border-color 0.25s ease, background-color 0.25s ease,
+          transform 0.25s ease;
+      }
+
+      .contact-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 85, 24, 0.55);
+      }
+
+      .contact-card__left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .contact-card__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 85, 24, 0.14);
+        border: 1px solid rgba(255, 85, 24, 0.35);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .contact-card__meta {
+        min-width: 0;
+      }
+
+      .contact-card__label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-subtle);
+      }
+
+      .contact-card__value {
+        display: block;
+        font-size: clamp(14px, 1.3vw, 16px);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+        overflow-wrap: anywhere;
+      }
+
+      .contact-card__arrow {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background-color 0.25s ease, transform 0.25s ease;
+      }
+
+      .contact-card:hover .contact-card__arrow {
+        background: var(--accent);
+        transform: translate(2px, -2px);
+      }
+
+      .site-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-subtle);
+      }
+
+      .site-footer__brand {
+        color: rgba(255, 255, 255, 0.86);
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .site-footer__top {
+        color: rgba(255, 255, 255, 0.72);
+        transition: color 0.2s ease;
+      }
+
+      .site-footer__top:hover {
+        color: #ffffff;
+      }
+
+      @media (max-width: 860px) {
+        .hero-main,
+        .showcase-header {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-aside {
+          justify-self: start;
+          padding-top: 0;
+        }
+
+        .pillars {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .brand-logos {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          width: 100%;
+        }
+
+        .cards-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .contact-links {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .nav-links {
+          display: none;
+        }
+
+        .hero-scroll-zone {
+          height: 170vh;
+          height: 170dvh;
+        }
+
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas-stage" aria-hidden="true">
+      <canvas id="sequence"></canvas>
+    </div>
+    <div class="canvas-scrim" aria-hidden="true"></div>
+
+    <div class="page">
+      <!-- Hero & Top Nav over Scroll Animation -->
+      <section id="home" class="hero-scroll-zone">
+        <div class="hero-sticky container">
+          <header class="site-header">
+            <a href="#home" class="brand">HYL FORM</a>
+
+            <div class="nav-wrap">
+              <nav class="nav-links" aria-label="Primary">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#projects">Projects</a>
+              </nav>
+
+              <a href="#contact" class="pill-cta pill-cta--light">
+                <span>Get in touch</span>
+                <span class="pill-cta__icon" aria-hidden="true">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </header>
+
+          <div class="hero-main">
+            <div>
+              <p class="hero-eyebrow">Hey, I'm</p>
+              <h1 class="hero-title">
+                ABDULLAH<br />
+                ERDOĞDU
+              </h1>
+            </div>
+
+            <div class="hero-aside">
+              <h2 class="hero-subhead">
+                Ideas take shape.<br />
+                Stories become visual.
+              </h2>
+              <p class="hero-copy">
+                I explore the connection between art, design, and imagination to
+                create distinctive visual identities.
+              </p>
+            </div>
+          </div>
+
+          <div class="pillars">
+            <div class="pillar">
+              <span class="pillar__num">01 <span>—</span></span>
+              <span class="pillar__label">Brand Identity Design</span>
+            </div>
+            <div class="pillar">
+              <span class="pillar__num">02 <span>—</span></span>
+              <span class="pillar__label">Social Media Design</span>
+            </div>
+            <div class="pillar">
+              <span class="pillar__num">03 <span>—</span></span>
+              <span class="pillar__label">Poster &amp; Editorial Design</span>
+            </div>
+            <div class="pillar">
+              <span class="pillar__num">04 <span>—</span></span>
+              <span class="pillar__label">Creative Concepts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Works & Creative Projects Strip -->
+      <section id="about" class="trusted-band">
+        <div class="container trusted-grid">
+          <p class="trusted-caption">
+            SELECTED WORKS &amp;<br />
+            CREATIVE PROJECTS
+          </p>
+
+          <div class="brand-logos">
+            <div class="brand-logo">
+              <span class="brand-logo__dot" aria-hidden="true"></span>
+              <span>HYL FORM</span>
+            </div>
+
+            <div class="brand-logo">
+              <span class="brand-logo__dot" aria-hidden="true"></span>
+              <span>KELÂM DERGİSİ</span>
+            </div>
+
+            <div class="brand-logo">
+              <span class="brand-logo__dot" aria-hidden="true"></span>
+              <span>CONCEPT PROJECTS</span>
+            </div>
+
+            <div class="brand-logo">
+              <span class="brand-logo__dot" aria-hidden="true"></span>
+              <span>VISUAL EXPERIMENTS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Behind the Vision -->
+      <section id="projects" class="showcase-section">
+        <div class="container">
+          <div class="showcase-header">
+            <div>
+              <p class="section-eyebrow">BEHIND THE VISION</p>
+              <h2 class="section-title">
+                A Graphic Designer<br />
+                Turning Ideas Into<br />
+                Visual Stories
+              </h2>
+            </div>
+
+            <div class="showcase-detail">
+              <p class="showcase-lead">
+                I'm a graphic designer passionate about visual storytelling,
+                creative exploration, and meaningful design. I transform ideas
+                into distinctive visuals through typography, composition, and
+                imagination.
+              </p>
+
+              <div class="showcase-cta-row">
+                <p class="showcase-note">
+                  <span>LET'S TURN IDEAS INTO REALITY.</span><br />
+                  CONCEPT DESIGN BY HYL FORM
+                </p>
+
+                <a href="#contact" class="pill-cta pill-cta--orange">
+                  <span>Get in touch</span>
+                  <span class="pill-cta__icon" aria-hidden="true">
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Swipeable Carousel Post for Morfose Series -->
+            <article
+              class="work-card carousel-card"
+              aria-label="Morfose Concept Series Carousel"
+            >
+              <span class="carousel-badge" aria-live="polite">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="2.5"
+                    y="4.5"
+                    width="9"
+                    height="9"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M5.5 2.5H11.5C12.6046 2.5 13.5 3.39543 13.5 4.5V10.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span id="morfoseCounter">1 / 4</span>
+              </span>
+
+              <div id="morfoseTrack" class="carousel-track">
+                <div class="carousel-slide">
+                  <img
+                    src="work-morfose-1.jpg"
+                    alt="Morfose Hair Spray Ultra Strong Concept by HYL FORM"
+                  />
+                </div>
+                <div class="carousel-slide">
+                  <img
+                    src="work-morfose-2.jpg"
+                    alt="Morfose Two Phase Conditioner Collagen Concept by HYL FORM"
+                  />
+                </div>
+                <div class="carousel-slide">
+                  <img
+                    src="work-morfose-3.jpg"
+                    alt="Morfose Milk Therapy Creamy Mousse Concept by HYL FORM"
+                  />
+                </div>
+                <div class="carousel-slide">
+                  <img
+                    src="work-morfose-4.jpg"
+                    alt="Morfose Hair Spray Mega Strong Concept by HYL FORM"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="carousel-btn carousel-btn--prev"
+                aria-label="Previous slide"
+                data-dir="-1"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M10 3.5L5.5 8L10 12.5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="carousel-btn carousel-btn--next"
+                aria-label="Next slide"
+                data-dir="1"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M6 3.5L10.5 8L6 12.5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div class="carousel-dots" role="tablist" aria-label="Slide selector">
+                <button
+                  type="button"
+                  class="carousel-dot is-active"
+                  aria-label="Slide 1"
+                  data-index="0"
+                ></button>
+                <button
+                  type="button"
+                  class="carousel-dot"
+                  aria-label="Slide 2"
+                  data-index="1"
+                ></button>
+                <button
+                  type="button"
+                  class="carousel-dot"
+                  aria-label="Slide 3"
+                  data-index="2"
+                ></button>
+                <button
+                  type="button"
+                  class="carousel-dot"
+                  aria-label="Slide 4"
+                  data-index="3"
+                ></button>
+              </div>
+            </article>
+
+            <article class="work-card">
+              <img
+                src="work-mclaren.jpg"
+                alt="McLaren W1 Concept by HYL FORM"
+                loading="lazy"
+              />
+            </article>
+
+            <article class="work-card">
+              <img
+                src="work-jordan.jpg"
+                alt="Nike Air Jordan 1 Mid Concept by HYL FORM"
+                loading="lazy"
+              />
+            </article>
+
+            <article class="work-card">
+              <img
+                src="work-amg.jpg"
+                alt="Mercedes-AMG GT 63 Concept by HYL FORM"
+                loading="lazy"
+              />
+            </article>
+
+            <article class="work-card">
+              <img
+                src="work-neymar.jpg"
+                alt="Neymar Jr Concept by HYL FORM"
+                loading="lazy"
+              />
+            </article>
+
+            <article class="work-card">
+              <img
+                src="work-shelby.jpg"
+                alt="Shelby GT 500 Concept Poster"
+                loading="lazy"
+              />
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact & Footer -->
+      <section id="contact" class="contact-section">
+        <div class="container">
+          <div class="contact-top">
+            <div>
+              <p class="section-eyebrow">GET IN TOUCH</p>
+              <h2 class="contact-title">Let's Turn Ideas Into Reality.</h2>
+            </div>
+          </div>
+
+          <div class="contact-links">
+            <a
+              href="mailto:erdogduabdullah38@gmail.com"
+              class="contact-card"
+            >
+              <div class="contact-card__left">
+                <span class="contact-card__icon" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="3"
+                      y="5"
+                      width="18"
+                      height="14"
+                      rx="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M4 7L12 13L20 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div class="contact-card__meta">
+                  <span class="contact-card__label">Mail</span>
+                  <span class="contact-card__value">
+                    erdogduabdullah38@gmail.com
+                  </span>
+                </div>
+              </div>
+              <span class="contact-card__arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
+
+            <a
+              href="https://www.instagram.com/hyl_form/?hl=tr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-card"
+            >
+              <div class="contact-card__left">
+                <span class="contact-card__icon" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="4"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+                  </svg>
+                </span>
+                <div class="contact-card__meta">
+                  <span class="contact-card__label">Instagram</span>
+                  <span class="contact-card__value">@hyl_form</span>
+                </div>
+              </div>
+              <span class="contact-card__arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
+          </div>
+
+          <footer class="site-footer">
+            <span class="site-footer__brand">HYL FORM | Creative Design</span>
+            <a href="#home" class="site-footer__top">Back to top ↑</a>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        const FRAME_COUNT = 236;
+        const CONCURRENCY = 6;
+        const DAMPING_SPEED = 14;
+
+        const canvas = document.getElementById("sequence");
+        const ctx = canvas.getContext("2d", { alpha: false });
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        );
+
+        const frames = new Array(FRAME_COUNT).fill(null);
+        let targetProgress = 0;
+        let currentProgress = 0;
+        let rafId = 0;
+        let lastTime = 0;
+        let lastRenderedKey = "";
+
+        const frameUrl = (index) =>
+          `ezgif-frame-${String(index + 1).padStart(3, "0")}.jpg`;
+
+        function getScrollProgress() {
+          const maxScroll =
+            document.documentElement.scrollHeight - window.innerHeight;
+          if (maxScroll <= 0) return 0;
+          return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        }
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const width = Math.max(1, Math.round(window.innerWidth * dpr));
+          const height = Math.max(1, Math.round(window.innerHeight * dpr));
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+            lastRenderedKey = "";
+          }
+        }
+
+        function findNearestLoadedIndex(targetIndex) {
+          if (frames[targetIndex]) return targetIndex;
+          for (let offset = 1; offset < FRAME_COUNT; offset++) {
+            const back = targetIndex - offset;
+            if (back >= 0 && frames[back]) return back;
+            const forward = targetIndex + offset;
+            if (forward < FRAME_COUNT && frames[forward]) return forward;
+          }
+          return -1;
+        }
+
+        function drawCover(bitmap, alpha) {
+          const cw = canvas.width;
+          const ch = canvas.height;
+          const iw = bitmap.width;
+          const ih = bitmap.height;
+          if (!iw || !ih) return;
+
+          const scale = Math.max(cw / iw, ch / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          const dx = (cw - dw) * 0.5;
+          const dy = (ch - dh) * 0.5;
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(bitmap, dx, dy, dw, dh);
+        }
+
+        function render(force = false) {
+          const exactFrame = currentProgress * (FRAME_COUNT - 1);
+          const idxA = Math.floor(exactFrame);
+          const idxB = Math.min(FRAME_COUNT - 1, idxA + 1);
+          const frac = exactFrame - idxA;
+
+          const frameA = frames[idxA];
+          const frameB = frames[idxB];
+
+          if (frameA && frameB && idxA !== idxB && frac > 0.01 && frac < 0.99) {
+            const key = `${idxA}:${idxB}:${Math.round(frac * 100)}`;
+            if (!force && key === lastRenderedKey) return;
+            lastRenderedKey = key;
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawCover(frameA, 1);
+            drawCover(frameB, frac);
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          const nearestIdx = findNearestLoadedIndex(Math.round(exactFrame));
+          if (nearestIdx === -1) return;
+
+          const key = `s:${nearestIdx}`;
+          if (!force && key === lastRenderedKey) return;
+          lastRenderedKey = key;
+
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          drawCover(frames[nearestIdx], 1);
+        }
+
+        function tick(now) {
+          if (!lastTime) lastTime = now;
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+
+          const diff = targetProgress - currentProgress;
+          if (reducedMotion.matches || Math.abs(diff) <= 0.00005) {
+            currentProgress = targetProgress;
+            render();
+            rafId = 0;
+            lastTime = 0;
+            return;
+          }
+
+          const factor = 1 - Math.exp(-DAMPING_SPEED * dt);
+          currentProgress += diff * factor;
+          render();
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function scheduleRender() {
+          if (!rafId) {
+            lastTime = 0;
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+
+        async function loadFrame(index) {
+          try {
+            const res = await fetch(frameUrl(index));
+            if (!res.ok) return;
+            const blob = await res.blob();
+            frames[index] = await createImageBitmap(blob);
+          } catch {
+            await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => {
+                frames[index] = img;
+                resolve();
+              };
+              img.onerror = resolve;
+              img.src = frameUrl(index);
+            });
+          }
+
+          const activeIndex = Math.round(currentProgress * (FRAME_COUNT - 1));
+          if (index === 0 || Math.abs(index - activeIndex) <= 2) {
+            render(true);
+          }
+        }
+
+        function buildLoadOrder() {
+          const seen = new Uint8Array(FRAME_COUNT);
+          const order = [];
+          const strides = [16, 8, 4, 2, 1];
+          for (const stride of strides) {
+            for (let i = 0; i < FRAME_COUNT; i += stride) {
+              if (!seen[i]) {
+                seen[i] = 1;
+                order.push(i);
+              }
+            }
+          }
+          return order;
+        }
+
+        async function preloadAll() {
+          await loadFrame(0);
+          render(true);
+
+          const queue = buildLoadOrder().slice(1);
+          let cursor = 0;
+
+          async function worker() {
+            while (cursor < queue.length) {
+              const idx = queue[cursor++];
+              await loadFrame(idx);
+            }
+          }
+
+          const workers = [];
+          for (let i = 0; i < CONCURRENCY; i++) {
+            workers.push(worker());
+          }
+          await Promise.all(workers);
+          render(true);
+        }
+
+        window.addEventListener(
+          "scroll",
+          () => {
+            targetProgress = getScrollProgress();
+            scheduleRender();
+          },
+          { passive: true }
+        );
+
+        window.addEventListener(
+          "resize",
+          () => {
+            resizeCanvas();
+            targetProgress = getScrollProgress();
+            render(true);
+          },
+          { passive: true }
+        );
+
+        resizeCanvas();
+        targetProgress = getScrollProgress();
+        currentProgress = targetProgress;
+        preloadAll();
+
+        /* Morfose Carousel Post Controls */
+        const track = document.getElementById("morfoseTrack");
+        const counter = document.getElementById("morfoseCounter");
+        const dots = Array.from(document.querySelectorAll(".carousel-dot"));
+        const totalSlides = dots.length;
+        let currentSlide = 0;
+
+        function updateCarouselUI(index) {
+          currentSlide = Math.max(0, Math.min(totalSlides - 1, index));
+          counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+          dots.forEach((dot, i) => {
+            dot.classList.toggle("is-active", i === currentSlide);
+          });
+        }
+
+        function goToSlide(index) {
+          const target = Math.max(0, Math.min(totalSlides - 1, index));
+          const slideWidth = track.clientWidth;
+          track.scrollTo({ left: target * slideWidth, behavior: "smooth" });
+          updateCarouselUI(target);
+        }
+
+        track.addEventListener(
+          "scroll",
+          () => {
+            if (!track.clientWidth) return;
+            const index = Math.round(track.scrollLeft / track.clientWidth);
+            if (index !== currentSlide) {
+              updateCarouselUI(index);
+            }
+          },
+          { passive: true }
+        );
+
+        document.querySelectorAll(".carousel-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dir = Number(btn.dataset.dir || 0);
+            const next = (currentSlide + dir + totalSlides) % totalSlides;
+            goToSlide(next);
+          });
+        });
+
+        dots.forEach((dot) => {
+          dot.addEventListener("click", () => {
+            goToSlide(Number(dot.dataset.index || 0));
+          });
+        });
+
+        // Mouse drag support for desktop swipe feel
+        let dragStartX = 0;
+        let dragStartScroll = 0;
+        let isDragging = false;
+
+        track.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "mouse") return;
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartScroll = track.scrollLeft;
+          track.style.scrollBehavior = "auto";
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          track.scrollLeft = dragStartScroll - dx;
+        });
+
+        window.addEventListener("pointerup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          track.style.scrollBehavior = "smooth";
+          if (track.clientWidth) {
+            const snapped = Math.round(track.scrollLeft / track.clientWidth);
+            goToSlide(snapped);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
